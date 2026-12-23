@@ -4,7 +4,7 @@
 	<DisplayName value="Klares Zielfernrohr"/>
 	<Description value="Zielfernrohre zeigen beim Zielen einen runden, vergroesserten Bereich (2x / 4x-8x / 8x-16x, Mausrad ab 4x) mit Vanilla-Fadenkreuz; ausserhalb bleibt die normale Sicht. Munition, Ladezustand und Lebensbalken bleiben sichtbar."/>
 	<Author value="Eltern vs Zombies"/>
-	<Version value="1.2.1"/>
+	<Version value="1.2.3"/>
 	<Website value="https://www.youtube.com/@ElternVSZombies"/>
 	<SkipWithAntiCheat value="true"/>
 </xml>

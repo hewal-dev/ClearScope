@@ -15,6 +15,8 @@ namespace ClearScope
         public static float BrightnessEv = 0f;
         /// <summary>Faktor auf die Vanilla-Zoom-Mausempfindlichkeit. 1 = wie Vanilla, kleiner = ruhiger.</summary>
         public static float MouseFactor = 1f;
+        public const float MouseMin = 0.01f;
+        public const float MouseMax = 3f;
 
         public static event Action Changed;
 
@@ -41,7 +43,7 @@ namespace ClearScope
                     if (!float.TryParse(line.Substring(eq + 1).Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out v))
                         continue;
                     if (key == "bright" || key == "helligkeit") BrightnessEv = Clamp(v, -3f, 3f);
-                    else if (key == "mouse" || key == "maus") MouseFactor = Clamp(v, 0.1f, 3f);
+                    else if (key == "mouse" || key == "maus") MouseFactor = Clamp(v, MouseMin, MouseMax);
                 }
             }
             catch (Exception e)
@@ -58,7 +60,7 @@ namespace ClearScope
                 {
                     "# ClearScope - Einstellungen (Konsole: clearscope bzw. cs)",
                     "bright=" + BrightnessEv.ToString("0.##", CultureInfo.InvariantCulture),
-                    "mouse=" + MouseFactor.ToString("0.##", CultureInfo.InvariantCulture)
+                    "mouse=" + MouseFactor.ToString("0.###", CultureInfo.InvariantCulture)
                 });
             }
             catch (Exception e)
@@ -78,7 +80,7 @@ namespace ClearScope
     /// Konsole (F1), Befehl "clearscope" oder kurz "cs":
     ///   cs               -> aktuelle Werte
     ///   cs bright 0.5    -> Zoombereich heller (-3 .. 3, 0 = wie aussen)
-    ///   cs mouse 0.7     -> Maus im Zoom ruhiger (0.1 .. 3, 1 = wie Vanilla)
+    ///   cs mouse 0.7     -> Maus im Zoom ruhiger (0.01 .. 3, 1 = wie Vanilla)
     /// </summary>
     public class ConsoleCmdClearScope : ConsoleCmdAbstract
     {
@@ -90,10 +92,13 @@ namespace ClearScope
         {
             return "clearscope / cs              - aktuelle Werte anzeigen\n" +
                    "clearscope / cs bright <EV>  - Helligkeit im Zoombereich, z. B. 0.5 (heller) oder -0.5 (dunkler); 0 = wie aussen\n" +
-                   "clearscope / cs mouse <f>    - Mausempfindlichkeit im Zoom, z. B. 0.7 (ruhiger); 1 = wie Vanilla";
+                   "clearscope / cs mouse <f>    - Mausempfindlichkeit im Zoom, z. B. 0.7 (ruhiger); 1 = wie Vanilla, Bereich 0.01 bis 3";
         }
 
         public override bool IsExecuteOnClient { get { return true; } }
+
+        /// <summary>1000 = jeder Spieler (wie Vanilla-Clientbefehle); siehe auch ConsoleAccess.cs.</summary>
+        public override int DefaultPermissionLevel { get { return 1000; } }
 
         public override bool AllowedInMainMenu { get { return true; } }
 
@@ -111,7 +116,7 @@ namespace ClearScope
                 if (what == "bright")
                     Settings.BrightnessEv = Settings.Clamp(v, -3f, 3f);
                 else if (what == "mouse")
-                    Settings.MouseFactor = Settings.Clamp(v, 0.1f, 3f);
+                    Settings.MouseFactor = Settings.Clamp(v, Settings.MouseMin, Settings.MouseMax);
                 else
                 {
                     SdtdConsole.Instance.Output(getHelp());
@@ -125,7 +130,7 @@ namespace ClearScope
                 return;
             }
             SdtdConsole.Instance.Output(string.Format(CultureInfo.InvariantCulture,
-                "ClearScope: bright = {0:0.##}  mouse = {1:0.##}", Settings.BrightnessEv, Settings.MouseFactor));
+                "ClearScope: bright = {0:0.##}  mouse = {1:0.###}", Settings.BrightnessEv, Settings.MouseFactor));
         }
     }
 }

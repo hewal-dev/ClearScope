@@ -52,8 +52,10 @@ Die Mod arbeitet ohne weitere Eingabe. Zwei optionale Konsolenbefehle (F1) passe
 [list]
 [*][b]cs[/b] oder [b]clearscope[/b] zeigt die aktuellen Werte
 [*][b]cs bright 0.5[/b] macht den Zoombereich heller, [b]cs bright -0.5[/b] dunkler, [b]0[/b] entspricht dem Rest des Bildschirms (Bereich −3 bis 3)
-[*][b]cs mouse 0.7[/b] macht die Maus im Zoom ruhiger, [b]1[/b] entspricht dem normalen Spiel (Bereich 0.1 bis 3)
+[*][b]cs mouse 0.7[/b] macht die Maus im Zoom ruhiger, [b]1[/b] entspricht dem normalen Spiel (Bereich 0.01 bis 3)
 [/list]
+
+Im Multiplayer kann jeder Spieler diese Befehle benutzen. Rechte beim Host sind nicht nötig, die Werte gelten nur für den eigenen Rechner.
 
 Die Werte werden sofort übernommen und in [b]ClearScope.cfg[/b] im 7-Days-Benutzerordner gespeichert.
 
@@ -75,7 +77,7 @@ Der Pfad sollte danach so aussehen:
 [heading][color=#e8892a]Anforderungen[/color][/heading]
 
 [list]
-[*]7 Days to Die V3.4
+[*]7 Days to Die V3.4 - V3.5
 [*]Easy Anti-Cheat muss deaktiviert sein
 [*]Keine weitere Gameplay-Mod erforderlich
 [*]Harmony bringt 7 Days to Die selbst mit (Mods/0_TFP_Harmony); im Paket ist [b]keine[/b] Harmony-DLL

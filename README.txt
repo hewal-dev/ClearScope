@@ -26,7 +26,10 @@ Statt "clearscope" geht ueberall auch die Kurzform "cs".
   cs bright 0.5      Zoombereich heller (z. B. 0.5) oder dunkler (z. B. -0.5);
                      0 = so hell wie aussen. Bereich -3 bis 3
   cs mouse 0.7       Maus im Zoom ruhiger (kleiner) oder schneller (groesser);
-                     1 = wie im normalen Spiel. Bereich 0.1 bis 3
+                     1 = wie im normalen Spiel. Bereich 0.01 bis 3
+
+Im Multiplayer kann jeder Spieler diese Befehle benutzen, Rechte beim Host sind
+nicht noetig. Die Werte gelten nur fuer den eigenen Rechner.
 
 Die Werte werden sofort uebernommen und gespeichert (Datei ClearScope.cfg im
 7-Days-Benutzerordner). Sie bleiben also auch bei Updates der Mod erhalten.
@@ -99,7 +102,10 @@ Console commands (F1)
   cs bright 0.5      brighter zoom area (e.g. 0.5) or darker (e.g. -0.5);
                      0 = same brightness as outside. Range -3 to 3
   cs mouse 0.7       calmer (smaller) or faster (larger) mouse in the zoom;
-                     1 = same as the normal game. Range 0.1 to 3
+                     1 = same as the normal game. Range 0.01 to 3
+
+In multiplayer every player can use these commands, no permissions on the host
+are needed. The values only affect your own computer.
 
 Values apply immediately and are stored in ClearScope.cfg inside your 7 Days to
 Die user folder, so they survive mod updates.

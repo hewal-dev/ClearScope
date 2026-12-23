@@ -52,8 +52,10 @@ The mod works without any further input. Two optional console commands (F1) let 
 [list]
 [*][b]cs[/b] or [b]clearscope[/b] shows the current values
 [*][b]cs bright 0.5[/b] makes the zoom area brighter, [b]cs bright -0.5[/b] darker, [b]0[/b] matches the rest of the screen (range -3 to 3)
-[*][b]cs mouse 0.7[/b] makes the mouse calmer inside the zoom, [b]1[/b] equals the normal game (range 0.1 to 3)
+[*][b]cs mouse 0.7[/b] makes the mouse calmer inside the zoom, [b]1[/b] equals the normal game (range 0.01 to 3)
 [/list]
+
+In multiplayer every player can use these commands. No permissions on the host are needed, and the values only affect your own computer.
 
 The values apply immediately and are saved to [b]ClearScope.cfg[/b] in your 7 Days to Die user folder.
 
@@ -75,7 +77,7 @@ The resulting path should look similar to this:
 [heading][color=#e8892a]Requirements[/color][/heading]
 
 [list]
-[*]7 Days to Die V3.4
+[*]7 Days to Die V3.4 - V3.5
 [*]Easy Anti-Cheat must be disabled
 [*]No additional gameplay mod is required
 [*]Harmony is provided by 7 Days to Die itself (Mods/0_TFP_Harmony); the package contains [b]no[/b] Harmony DLL

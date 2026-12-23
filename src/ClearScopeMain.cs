@@ -11,7 +11,7 @@ namespace ClearScope
     public class ClearScopeMain : IModApi
     {
         public const string HarmonyId = "de.elternvszombies.clearscope";
-        public const string Version = "1.2.1";
+        public const string Version = "1.2.3";
 
         public void InitMod(Mod _modInstance)
         {

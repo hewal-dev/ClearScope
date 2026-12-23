@@ -38,7 +38,10 @@ Two optional console commands (F1) tune the result:
 |---------|--------|
 | `cs` / `clearscope` | show the current values |
 | `cs bright 0.5` | zoom area brighter (`-0.5` darker, `0` = same as the rest of the screen), range −3 to 3 |
-| `cs mouse 0.7` | calmer (`smaller`) or faster (`larger`) mouse inside the zoom, `1` = normal game, range 0.1 to 3 |
+| `cs mouse 0.7` | calmer (`smaller`) or faster (`larger`) mouse inside the zoom, `1` = normal game, range 0.01 to 3 |
+
+In multiplayer every player can use them without any permissions on the host; the values only
+affect the player's own computer.
 
 ---
 
@@ -55,7 +58,7 @@ Two optional console commands (F1) tune the result:
    `<Mods>/0_TFP_Harmony/` (Harmony 2.13), and an extra copy inside a mod folder can produce
    errors at startup.
 3. **Disable EAC** (Easy Anti-Cheat) for the game — required for any Harmony mod.
-4. Start the game. `[ClearScope] 1.2.1 geladen - Zielfernrohr ohne schwarzen Rand aktiv` appears
+4. Start the game. `[ClearScope] 1.2.3 geladen - Zielfernrohr ohne schwarzen Rand aktiv` appears
    in the client log.
 
 For a clean install, only copy build outputs — never the source files, build scripts or project
@@ -139,6 +142,7 @@ vanilla, so the 3D scope does not block the view.
 | `ItemActionZoom.OnModificationsChanged` (postfix) | reads the `ClearScopeZoom` property from the mod's XML |
 | `ItemActionZoom.ConsumeScrollWheel` (prefix) | mouse wheel changes the magnification, from 4x upwards |
 | `PlayerMoveController.Update` (transpiler) | feeds the equivalent full-screen FOV into the vanilla sensitivity damping and applies `cs mouse` |
+| `GUIWindowConsole.EnterCommand` (transpiler) | runs `cs` on the player's own computer, so no host permissions are needed; all other commands are untouched |
 
 Fallback: if the `ClearScopeZoom` property or a required shader is missing, the mod falls back to
 the v1.0.0 behaviour — a full-screen zoom without the black border and with the HUD visible.
@@ -153,6 +157,7 @@ ClearScope/
 ├── src/Patches.cs                Harmony patches on the zoom action, HUD and zoom steps
 ├── src/ScopeRenderer.cs          Second camera, render texture, circle drawing
 ├── src/Sensitivity.cs            Transpiler for the mouse sensitivity while zoomed
+├── src/ConsoleAccess.cs          Runs `cs` locally for multiplayer clients
 ├── src/Settings.cs               Settings file + console command
 ├── Config/item_modifiers.xml     ClearScopeZoom on the three vanilla scopes
 ├── README.txt                    Player manual, shipped inside the release ZIP
