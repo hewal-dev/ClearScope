@@ -4,7 +4,7 @@ Aktuelle Version: `1.2.3`
 
 ## [1.2.3] – 2026-12-23
 - **Behoben:** Im Multiplayer kann jetzt jeder Spieler `cs mouse` und `cs bright` benutzen, unabhängig von seinen Rechten beim Host. Die Werte gelten nur für den eigenen Rechner.
-- **Status:** Bereit zum Hochladen (noch nicht auf NexusMods); Test als Mitspieler steht aus
+- **Status:** Auf NexusMods veröffentlicht (2026-12-23)
 
 NexusMods-Text (Englisch, zum Kopieren, eine Zeile = ein Stichpunkt; enthält auch 1.2.2, das nie veröffentlicht wurde):
 
