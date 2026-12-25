@@ -1,6 +1,11 @@
 # Changelog – Klares Zielfernrohr (ClearScope)
 
-Aktuelle Version: `1.2.3`
+Aktuelle Version: `1.2.4`
+
+## [1.2.4] – 2026-12-25
+- **Verbessert:** Das vergrößerte Bild erscheint beim Zielen mit Zielfernrohr sofort. Vorher gab es eine kurze Wartezeit, in der noch nichts vergrößert war.
+- **Verbessert:** Kein kurzes Stocken mehr beim ersten Zielen nach dem Spielstart.
+- **Status:** Auf NexusMods veröffentlicht (2026-12-25)
 
 ## [1.2.3] – 2026-12-23
 - **Behoben:** Im Multiplayer kann jetzt jeder Spieler `cs mouse` und `cs bright` benutzen, unabhängig von seinen Rechten beim Host. Die Werte gelten nur für den eigenen Rechner.

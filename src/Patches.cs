@@ -56,20 +56,15 @@ namespace ClearScope
             if (player == null)
                 return false;
 
-            if (!data.bZoomInProgress && holder.AimingGun)
+            // Vanilla wartet hier 0,15 s (bZoomInProgress), zoomt in der Zeit aber schon die Hauptkamera.
+            // ClearScope zoomt die Hauptkamera nicht, deshalb den Sichtkreis sofort zeigen. Das Flag
+            // selbst bleibt unangetastet (IsActionRunning und damit die Schusslogik wie Vanilla).
+            ScopeState state = ScopeStates.Get(data);
+            if (holder.AimingGun && (state != null || !data.bZoomInProgress))
             {
-                if (data.Scope != null && player.playerCamera)
-                {
-                    player.playerCamera.cullingMask &= -1025;
-                    if (holder.GetModelLayer() != 10)
-                    {
-                        data.layerBeforeSwitch = holder.GetModelLayer();
-                        holder.SetModelLayer(10, false, Utils.ExcludeLayerZoom);
-                        return false;
-                    }
-                }
+                if (HideWeapon(player, data) && state == null)
+                    return false;
 
-                ScopeState state = ScopeStates.Get(data);
                 if (state == null || !ScopeRenderer.Draw(player, data, state))
                     Reticle.Draw();   // Rueckfall: Vollbild-Zoom wie Vanilla, nur ohne schwarzen Rand
 
@@ -81,6 +76,42 @@ namespace ClearScope
             if (!player.bFirstPersonView && !player.emodel.visible)
                 player.emodel.SetVisible(true, true);
             return false;
+        }
+
+        /// <summary>Waffenmodell ausblenden (Layer 10) wie Vanilla. true = Layer wurde gerade umgestellt.</summary>
+        public static bool HideWeapon(EntityPlayerLocal player, ItemActionZoom.ItemActionDataZoom data)
+        {
+            if (data.Scope == null || !player.playerCamera)
+                return false;
+            player.playerCamera.cullingMask &= -1025;
+            if (player.GetModelLayer() == 10)
+                return false;
+            data.layerBeforeSwitch = player.GetModelLayer();
+            player.SetModelLayer(10, false, Utils.ExcludeLayerZoom);
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// Zielbeginn: Waffe ausblenden und Zusatzkamera schon jetzt (vor dem Rendern) einschalten, damit
+    /// das vergroesserte Bild noch im selben Frame fertig ist.
+    /// </summary>
+    [HarmonyPatch(typeof(ItemActionZoom), nameof(ItemActionZoom.AimingSet))]
+    public static class Patch_ZoomAimingSet
+    {
+        public static void Postfix(ItemActionData _actionData, bool _isAiming, bool _wasAiming)
+        {
+            if (!_isAiming || _wasAiming)
+                return;
+            ItemActionZoom.ItemActionDataZoom data = _actionData as ItemActionZoom.ItemActionDataZoom;
+            ScopeState state = ScopeStates.Get(data);
+            if (state == null || data.ZoomOverlay == null)
+                return;
+            EntityPlayerLocal player = data.invData.holdingEntity as EntityPlayerLocal;
+            if (player == null)
+                return;
+            Patch_ZoomOnScreenOverlay.HideWeapon(player, data);
+            ScopeRenderer.Prepare(player, data, state);
         }
     }
 
@@ -168,6 +199,10 @@ namespace ClearScope
             }
 
             ScopeStates.Set(data, new ScopeState { MinMag = minMag, MaxMag = maxMag, CurMag = minMag });
+
+            // Overlay schon beim Ausruesten aufbereiten, sonst ruckelt das erste Zielen.
+            if (data.ZoomOverlay != null && data.invData.holdingEntity is EntityPlayerLocal)
+                ScopeRenderer.Preload(data.ZoomOverlay);
         }
 
         public static bool TryParse(string spec, out float minMag, out float maxMag)

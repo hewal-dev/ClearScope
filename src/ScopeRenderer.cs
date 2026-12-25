@@ -42,22 +42,37 @@ namespace ClearScope
             public float HoleRadiusPx;     // Radius des Sichtkreises in Texturpixeln
         }
 
-        /// <summary>Zeichnet das Zielfernrohr. false = nicht moeglich, Aufrufer nutzt Rueckfall.</summary>
-        public static bool Draw(EntityPlayerLocal player, ItemActionZoom.ItemActionDataZoom data, ScopeState state)
+        /// <summary>Overlay vorab aufbereiten (einmalig je Textur).</summary>
+        public static void Preload(Texture2D overlay)
         {
+            GetOverlay(overlay);
+        }
+
+        /// <summary>
+        /// Zusatzkamera fuer diesen Frame anfordern. Vor dem Rendern aufgerufen (Zielbeginn), ist das
+        /// Bild noch im selben Frame da. false = nicht moeglich.
+        /// </summary>
+        public static bool Prepare(EntityPlayerLocal player, ItemActionZoom.ItemActionDataZoom data, ScopeState state)
+        {
+            ProcessedOverlay ov;
+            RenderTexture rt;
+            return Prepare(player, data, state, out ov, out rt);
+        }
+
+        static bool Prepare(EntityPlayerLocal player, ItemActionZoom.ItemActionDataZoom data, ScopeState state,
+                            out ProcessedOverlay ov, out RenderTexture rt)
+        {
+            ov = null;
+            rt = null;
             Camera main = player.playerCamera;
             if (main == null || matFailed)
                 return false;
 
-            ProcessedOverlay ov = GetOverlay(data.ZoomOverlay);
+            ov = GetOverlay(data.ZoomOverlay);
             if (ov == null)
                 return false;
 
-            float texH = Screen.height * OverlayHeightFraction;
-            float scale = texH / ov.Tex.height;
-            float texW = ov.Tex.width * scale;
-            float radius = ov.HoleRadiusPx * scale;
-            Vector2 center = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+            float radius = ov.HoleRadiusPx * Screen.height * OverlayHeightFraction / ov.Tex.height;
 
             // Kamera-FOV fuer echte Vergroesserung relativ zur Normalsicht:
             // tan(fovS/2) = (Durchmesser/Bildschirmhoehe) * tan(Basis/2) / Faktor
@@ -77,7 +92,23 @@ namespace ClearScope
                     return false;
             }
             int size = Mathf.Clamp(Mathf.RoundToInt(radius * 2f), 64, MaxRtSize);
-            RenderTexture rt = scopeCam.Request(size, fovScope);
+            rt = scopeCam.Request(size, fovScope);
+            return true;
+        }
+
+        /// <summary>Zeichnet das Zielfernrohr. false = nicht moeglich, Aufrufer nutzt Rueckfall.</summary>
+        public static bool Draw(EntityPlayerLocal player, ItemActionZoom.ItemActionDataZoom data, ScopeState state)
+        {
+            ProcessedOverlay ov;
+            RenderTexture rt;
+            if (!Prepare(player, data, state, out ov, out rt))
+                return false;
+
+            float texH = Screen.height * OverlayHeightFraction;
+            float scale = texH / ov.Tex.height;
+            float texW = ov.Tex.width * scale;
+            float radius = ov.HoleRadiusPx * scale;
+            Vector2 center = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
 
             if (Event.current == null || Event.current.type != EventType.Repaint)
                 return true;
