@@ -161,27 +161,51 @@ def build_thumbnail(images: list[Image.Image]) -> None:
     canvas.convert("RGB").save(OUT / f"{SLUG}-thumbnail-1920x1080.jpg", quality=94, optimize=True, progressive=True)
 
 
-def build_header(images: list[Image.Image]) -> None:
-    canvas = background(images[2], (1300, 372))
+def build_header(images: list[Image.Image] | None = None) -> None:
+    """Build just the header from gallery 02 when the original shots are unavailable."""
+    size = (1300, 372)
+    glow = Image.radial_gradient("L").resize((1400, 740)).crop((0, 285, 1300, 657))
+    canvas = Image.composite(Image.new("RGBA", size, (8, 11, 12)),
+                             Image.new("RGBA", size, (43, 42, 38)), glow)
     draw = ImageDraw.Draw(canvas, "RGBA")
+    draw.rectangle((0, 0, 1299, 4), fill=ORANGE)
+    bottom = Image.linear_gradient("L").rotate(90).resize((300, 5))
+    canvas.paste(ORANGE, (442, 367), bottom)
+    draw.rectangle((742, 367, 1299, 371), fill=ORANGE)
 
-    # Keep the left side deliberately quiet for Nexus' overlaid page title and buttons.
-    draw.rectangle((0, 0, 445, 372), fill=(5, 9, 9, 225))
-    draw.rectangle((434, 28, 440, 344), fill=ORANGE)
-    for x in (72, 126, 180, 234):
-        draw.line((x, 72, x + 110, 300), fill=(232, 137, 42, 22), width=3)
+    # Keep the entire brand above the Nexus breadcrumbs and page title.
+    scale = 3
+    block = Image.new("RGBA", (442 * scale, 176 * scale))
+    draw = ImageDraw.Draw(block)
 
-    crop = cover(images[2], (836, 334))
-    shadow = Image.new("RGBA", (872, 370), (0, 0, 0, 0))
-    ImageDraw.Draw(shadow, "RGBA").rounded_rectangle((20, 18, 852, 352), radius=8, fill=(0, 0, 0, 210))
-    shadow = shadow.filter(ImageFilter.GaussianBlur(12))
-    canvas.alpha_composite(shadow, (428, 1))
-    frame = Image.new("RGBA", (842, 340), ORANGE)
-    frame.alpha_composite(crop, (3, 3))
-    canvas.alpha_composite(frame, (458, 16))
+    def line(label, x, y, width, height, colour=WHITE):
+        face = font(2 * height * scale, True)
+        mask = face.getmask(label, mode="L")
+        ink = Image.frombytes("L", mask.size, bytes(mask))
+        ink = ink.crop(ink.getbbox()).resize((width * scale, height * scale), Image.Resampling.LANCZOS)
+        block.paste(colour, (x * scale, y * scale), ink)
 
-    draw.rounded_rectangle((1034, 305, 1268, 346), radius=17, fill=(8, 12, 12, 235), outline=GREEN, width=2)
-    draw.text((1060, 313), "NO BLACK BORDER", font=font(18, True), fill=WHITE)
+    draw.rectangle((32 * scale, 14 * scale, 39 * scale, 172 * scale), fill=ORANGE)
+    line(NAME, 60, 19, 278, 58)
+    for x in (350, 370, 390):
+        draw.polygon([((x + dx) * scale, (19 + dy) * scale)
+                      for dx, dy in [(16, 0), (29, 0), (13, 58), (0, 58)]], fill=ORANGE)
+    line(TAGLINE, 60, 96, 359, 19, ORANGE)
+    draw.rounded_rectangle((60 * scale, 134 * scale, 419 * scale, 170 * scale),
+                           radius=11 * scale, fill=(10, 14, 14), outline=ORANGE, width=5)
+    line("FULL HUD / VANILLA RETICLE", 81, 144, 317, 16)
+    canvas.alpha_composite(block.resize((442, 176), Image.Resampling.LANCZOS))
+
+    if images is None:
+        with Image.open(OUT / f"{SLUG}-gallery-02-bear-1920x1080.jpg") as gallery:
+            bear = gallery.crop((338, 320, 1582, 1019))
+    else:
+        bear = images[2]
+    # Start just above the health bar, below the compass and game version.
+    crop = bear.crop((0, round(bear.height * 0.077), bear.width, bear.height))
+    card = contain(crop, (812, 334))
+    paste_card(canvas, card, (861 - card.width // 2, 186 - card.height // 2),
+               card.size, border=3, shadow=28)
 
     canvas.convert("RGB").save(OUT / f"{SLUG}-header-1300x372.jpg", quality=94, optimize=True, progressive=True)
 
